@@ -1,5 +1,4 @@
 import asyncio
-from collections import defaultdict
 import discord
 from discord.ext import commands, tasks
 import os
@@ -34,7 +33,7 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
     per_group_env = keywords_env.replace("SEARCH_KEYWORDS", "JOBS_PER_GROUP")
     per_group = int(os.getenv(per_group_env, os.getenv("JOBS_PER_GROUP", "10")))
     groups = parse_groups(keywords_env)
-    location = os.getenv(keywords_env.replace("SEARCH_KEYWORDS", "LOCATION") or "LOCATION") or None
+    location = os.getenv(keywords_env.replace("SEARCH_KEYWORDS", "LOCATION"))
     total_new = 0
 
     for i, (label, query, channel_id) in enumerate(groups):
