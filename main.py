@@ -33,6 +33,7 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
     seen = load_seen()
     per_group = int(os.getenv("JOBS_PER_GROUP", "10"))
     groups = parse_groups(keywords_env)
+    location = os.getenv(keywords_env.replace("SEARCH_KEYWORDS", "LOCATION") or "LOCATION") or None
     total_new = 0
 
     for i, (label, query, channel_id) in enumerate(groups):
@@ -45,7 +46,7 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
             continue
 
         new_jobs = []
-        for job in await asyncio.to_thread(fetch_jobs, query, label):
+        for job in await asyncio.to_thread(fetch_jobs, query, label, location):
             if job["id"] not in seen:
                 new_jobs.append(job)
                 seen.add(job["id"])
@@ -93,7 +94,7 @@ async def check_jobs():
 
 @bot.tree.command(name="chup", description="Search for new jobs now")
 async def slash_chup(interaction: discord.Interaction):
-    await interaction.response.send_message("Searching for jobs, check the job channels shortly...")
+    await interaction.response.send_message("Searching for film/animal/fashion jobs, check the channels shortly...")
     await run_job_check()
 
 

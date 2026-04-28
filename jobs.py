@@ -6,16 +6,17 @@ from discord import Embed
 _MAX_RETRIES = 3
 
 
-def fetch_jobs(query: str, label: str = "") -> list[dict]:
+def fetch_jobs(query: str, label: str = "", location: str = None) -> list[dict]:
     api_key = os.getenv("JSEARCH_API_KEY")
-    location = os.getenv("LOCATION", "British Columbia, Canada")
+    if location is None:
+        location = os.getenv("LOCATION", "British Columbia, Canada")
     headers = {
         "X-RapidAPI-Key": api_key,
         "X-RapidAPI-Host": "jsearch.p.rapidapi.com",
     }
     url = "https://jsearch.p.rapidapi.com/search"
     params = {
-        "query": f"{query} in {location}",
+        "query": f"{query} in {location}" if location else query,
         "page": "1",
         "num_pages": "2",
     }
@@ -26,7 +27,7 @@ def fetch_jobs(query: str, label: str = "") -> list[dict]:
             resp = requests.get(url, headers=headers, params=params, timeout=30)
             resp.raise_for_status()
             results = resp.json().get("data", [])
-            if allowed_cities:
+            if allowed_cities and location:
                 results = [r for r in results if _city_allowed(r, allowed_cities)]
             return [_parse(r, label or query) for r in results]
         except requests.exceptions.Timeout:
