@@ -31,7 +31,8 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
     seen = load_seen()
-    per_group = int(os.getenv("JOBS_PER_GROUP", "10"))
+    per_group_env = keywords_env.replace("SEARCH_KEYWORDS", "JOBS_PER_GROUP")
+    per_group = int(os.getenv(per_group_env, os.getenv("JOBS_PER_GROUP", "10")))
     groups = parse_groups(keywords_env)
     location = os.getenv(keywords_env.replace("SEARCH_KEYWORDS", "LOCATION") or "LOCATION") or None
     total_new = 0
