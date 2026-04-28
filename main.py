@@ -14,9 +14,9 @@ FALLBACK_CHANNEL_ID = int(os.getenv("DISCORD_CHANNEL_ID"))
 CHECK_INTERVAL_HOURS = int(os.getenv("CHECK_INTERVAL_HOURS", "24"))
 
 
-def parse_groups() -> list[tuple[str, str, int]]:
+def parse_groups(keywords_env: str = "SEARCH_KEYWORDS") -> list[tuple[str, str, int]]:
     groups = []
-    for entry in os.getenv("SEARCH_KEYWORDS", "").split("|"):
+    for entry in os.getenv(keywords_env, "").split("|"):
         label, _, query = entry.strip().partition(":")
         label, query = label.strip(), query.strip()
         cid_str = os.getenv(f"CHANNEL_{label.upper()}_ID")
@@ -29,10 +29,10 @@ intents = discord.Intents.default()
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 
-async def run_job_check():
+async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
     seen = load_seen()
     per_group = int(os.getenv("JOBS_PER_GROUP", "10"))
-    groups = parse_groups()
+    groups = parse_groups(keywords_env)
     total_new = 0
 
     for i, (label, query, channel_id) in enumerate(groups):
@@ -91,10 +91,16 @@ async def check_jobs():
     await run_job_check()
 
 
-@bot.tree.command(name="findjobs", description="Search for new jobs now")
-async def slash_findjobs(interaction: discord.Interaction):
+@bot.tree.command(name="chup", description="Search for new jobs now")
+async def slash_chup(interaction: discord.Interaction):
     await interaction.response.send_message("Searching for jobs, check the job channels shortly...")
     await run_job_check()
+
+
+@bot.tree.command(name="eng", description="Search for chemical engineering internships now")
+async def slash_eng(interaction: discord.Interaction):
+    await interaction.response.send_message("Searching for engineering jobs, check #engineering-jobs shortly...")
+    await run_job_check("SEARCH_KEYWORDS_ENG")
 
 
 bot.run(TOKEN)
