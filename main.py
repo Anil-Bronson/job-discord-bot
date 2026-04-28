@@ -34,22 +34,27 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
     per_group = int(os.getenv(per_group_env, os.getenv("JOBS_PER_GROUP", "10")))
     groups = parse_groups(keywords_env)
     location = os.getenv(keywords_env.replace("SEARCH_KEYWORDS", "LOCATION"))
+    countries_raw = os.getenv(keywords_env.replace("SEARCH_KEYWORDS", "COUNTRIES"), "")
+    countries = [c.strip() for c in countries_raw.split(",") if c.strip()] or [""]
     total_new = 0
 
-    for i, (label, query, channel_id) in enumerate(groups):
-        if i > 0:
-            await asyncio.sleep(2)
+    call_index = 0
+    for country in countries:
+        for label, query, channel_id in groups:
+            if call_index > 0:
+                await asyncio.sleep(2)
+            call_index += 1
 
-        channel = bot.get_channel(channel_id)
-        if channel is None:
-            print(f"Channel not found for '{label}' (ID {channel_id})")
-            continue
+            channel = bot.get_channel(channel_id)
+            if channel is None:
+                print(f"Channel not found for '{label}' (ID {channel_id})")
+                continue
 
-        new_jobs = []
-        for job in await asyncio.to_thread(fetch_jobs, query, label, location):
-            if job["id"] not in seen:
-                new_jobs.append(job)
-                seen.add(job["id"])
+            new_jobs = []
+            for job in await asyncio.to_thread(fetch_jobs, query, label, location, country):
+                if job["id"] not in seen:
+                    new_jobs.append(job)
+                    seen.add(job["id"])
 
         if not new_jobs:
             print(f"No new jobs for '{label}'.")

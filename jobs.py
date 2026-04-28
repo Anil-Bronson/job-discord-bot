@@ -6,7 +6,7 @@ from discord import Embed
 _MAX_RETRIES = 3
 
 
-def fetch_jobs(query: str, label: str = "", location: str = None) -> list[dict]:
+def fetch_jobs(query: str, label: str = "", location: str = None, country: str = "") -> list[dict]:
     api_key = os.getenv("JSEARCH_API_KEY")
     if location is None:
         location = os.getenv("LOCATION", "British Columbia, Canada")
@@ -20,6 +20,8 @@ def fetch_jobs(query: str, label: str = "", location: str = None) -> list[dict]:
         "page": "1",
         "num_pages": "2",
     }
+    if country:
+        params["country"] = country
     allowed_cities = [c.strip().lower() for c in os.getenv("LOCATION_CITIES", "").split(",") if c.strip()]
 
     for attempt in range(_MAX_RETRIES):
