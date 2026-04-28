@@ -72,6 +72,11 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
 
     if total_new == 0:
         print("No new jobs found this run.")
+        seen_channel_ids = {cid for _, _, cid in groups}
+        for cid in seen_channel_ids:
+            ch = bot.get_channel(cid)
+            if ch:
+                await ch.send("No new jobs found this run.")
 
     save_seen(seen)
 
