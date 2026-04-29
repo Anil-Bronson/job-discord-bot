@@ -63,6 +63,7 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
 
         if not new_jobs:
             print(f"No new jobs for '{label}'.")
+            await channel.send(f"No new **{label}** jobs found this run.")
             continue
 
         total_new += len(new_jobs)
