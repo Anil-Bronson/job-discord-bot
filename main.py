@@ -3,7 +3,7 @@ import discord
 from discord.ext import commands, tasks
 import os
 from dotenv import load_dotenv
-from jobs import fetch_jobs, format_embed
+from jobs import fetch_jobs, fetch_jobs_arbeitnow, format_embed
 from seen import load_seen, save_seen
 
 load_dotenv()
@@ -51,7 +51,12 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
                 continue
 
             new_jobs = []
-            for job in await asyncio.to_thread(fetch_jobs, query, label, location, country):
+            fetcher = (
+                asyncio.to_thread(fetch_jobs_arbeitnow, label)
+                if country == "eu"
+                else asyncio.to_thread(fetch_jobs, query, label, location, country)
+            )
+            for job in await fetcher:
                 if job["id"] not in seen:
                     new_jobs.append(job)
                     seen.add(job["id"])

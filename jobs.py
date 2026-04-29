@@ -5,6 +5,48 @@ from discord import Embed
 
 _MAX_RETRIES = 3
 
+_ENG_TERMS = ["engineer", "engineering", "ingenieur"]
+_INTERN_TERMS = ["intern", "internship", "praktikum", "werkstudent", "co-op", "trainee", "stage"]
+
+
+def fetch_jobs_arbeitnow(label: str = "") -> list[dict]:
+    url = "https://www.arbeitnow.com/api/job-board-api"
+    results = []
+    for page in range(1, 3):
+        try:
+            resp = requests.get(url, params={"page": page}, timeout=30)
+            resp.raise_for_status()
+            data = resp.json().get("data", [])
+            if not data:
+                break
+            results.extend(data)
+        except Exception as e:
+            print(f"Error fetching Arbeitnow page {page}: {e}")
+            break
+
+    filtered = []
+    for r in results:
+        title = (r.get("title") or "").lower()
+        if any(t in title for t in _ENG_TERMS) and any(t in title for t in _INTERN_TERMS):
+            filtered.append(_parse_arbeitnow(r, label))
+    return filtered
+
+
+def _parse_arbeitnow(r: dict, label: str) -> dict:
+    return {
+        "id": r.get("slug", ""),
+        "title": r.get("title", "Unknown"),
+        "company": r.get("company_name", "Unknown"),
+        "location": r.get("location", "Unknown"),
+        "salary_min": None,
+        "salary_max": None,
+        "salary_currency": "EUR",
+        "description": (r.get("description") or "")[:300],
+        "url": r.get("url", ""),
+        "employment_type": ", ".join(r.get("job_types", [])),
+        "keyword": label,
+    }
+
 
 def fetch_jobs(query: str, label: str = "", location: str = None, country: str = "") -> list[dict]:
     api_key = os.getenv("JSEARCH_API_KEY")
