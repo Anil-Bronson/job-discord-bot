@@ -61,25 +61,25 @@ async def run_job_check(keywords_env: str = "SEARCH_KEYWORDS"):
                     new_jobs.append(job)
                     seen.add(job["id"])
 
-        if not new_jobs:
-            print(f"No new jobs for '{label}'.")
-            await channel.send(f"No new **{label}** jobs found this run.")
-            continue
+            if not new_jobs:
+                print(f"No new jobs for '{label}'.")
+                await channel.send(f"No new **{label}** jobs found this run.")
+                continue
 
-        total_new += len(new_jobs)
-        posting = new_jobs[:per_group]
-        skipped = len(new_jobs) - len(posting)
-        summary = f"**{len(new_jobs)} new {label} job(s)!**"
-        if skipped:
-            summary += f" (top {per_group} shown, {skipped} saved)"
-        await channel.send(summary)
+            total_new += len(new_jobs)
+            posting = new_jobs[:per_group]
+            skipped = len(new_jobs) - len(posting)
+            summary = f"**{len(new_jobs)} new {label} job(s)!**"
+            if skipped:
+                summary += f" (top {per_group} shown, {skipped} saved)"
+            await channel.send(summary)
 
-        for job in posting:
-            try:
-                await channel.send(embed=format_embed(job))
-                await asyncio.sleep(0.5)
-            except Exception as e:
-                print(f"Failed to post '{job['title']}': {e}")
+            for job in posting:
+                try:
+                    await channel.send(embed=format_embed(job))
+                    await asyncio.sleep(0.5)
+                except Exception as e:
+                    print(f"Failed to post '{job['title']}': {e}")
 
     if total_new == 0:
         print("No new jobs found this run.")
